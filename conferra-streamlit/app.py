@@ -6,7 +6,7 @@ from datetime import datetime
 DB = Path(__file__).parent / "conference.db"
 MAX_PDF = 8 * 1024 * 1024
 
-st.set_page_config(page_title="Conferra | Conference Management", page_icon="🎓", layout="wide")
+st.set_page_config(page_title="Conferra | Conference Management", layout="wide")
 
 st.markdown("""
 <style>
