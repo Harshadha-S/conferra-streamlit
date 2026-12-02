@@ -193,18 +193,32 @@ elif user["role"]=="participant":
             title=st.text_input("Paper title")
             subject=st.selectbox("Subject",["Computer Science","Data Science & AI","Information Technology","Mathematics","Engineering","Thermodynamics","Technology","Other"])
             abstract=st.text_area("Abstract",height=150)
-            pdf=st.file_uploader("Research paper PDF · Maximum 8 MB",type=["pdf"])
+            paper_source=st.radio("Choose your paper",["Use the included demo paper","Upload my own PDF"],horizontal=True)
+            pdf=st.file_uploader("Your research paper PDF · Maximum 8 MB",type=["pdf"]) if paper_source=="Upload my own PDF" else None
+            if paper_source=="Use the included demo paper":
+                demo_path=Path(__file__).parent / "sample_papers" / "demo_research_paper.pdf"
+                st.info("A demo research paper is already included with this project. It will be attached when you submit.")
             agree=st.checkbox("I confirm these details are accurate and I have the right to submit this work.")
             ok=st.form_submit_button("Submit research paper")
         if ok:
-            if not title.strip() or len(abstract.strip())<40 or not pdf: st.error("Complete all fields and provide an abstract of at least 40 characters.")
+            demo_path=Path(__file__).parent / "sample_papers" / "demo_research_paper.pdf"
+            if paper_source=="Use the included demo paper" and demo_path.exists():
+                pdf_bytes=demo_path.read_bytes()
+                pdf_name="demo_research_paper.pdf"
+            elif paper_source=="Upload my own PDF" and pdf is not None:
+                pdf_bytes=pdf.getvalue()
+                pdf_name=pdf.name
+            else:
+                pdf_bytes=None
+                pdf_name=None
+            if not title.strip() or len(abstract.strip())<40 or pdf_bytes is None: st.error("Complete all fields and choose a PDF.")
             elif not agree: st.error("Please confirm the submission declaration.")
-            elif not pdf.getvalue().startswith(b"%PDF"): st.error("This does not appear to be a valid PDF.")
-            elif len(pdf.getvalue())>MAX_PDF: st.error("PDF must be 8 MB or smaller.")
+            elif not pdf_bytes.startswith(b"%PDF"): st.error("This does not appear to be a valid PDF.")
+            elif len(pdf_bytes)>MAX_PDF: st.error("PDF must be 8 MB or smaller.")
             else:
                 code="CMS-"+secrets.token_hex(3).upper()
                 write("INSERT INTO papers(code,title,abstract,subject,filename,pdf,participant_id,created) VALUES(?,?,?,?,?,?,?,?)",
-                      (code,title.strip(),abstract.strip(),subject,pdf.name,sqlite3.Binary(pdf.getvalue()),user["id"],stamp()))
+                      (code,title.strip(),abstract.strip(),subject,pdf_name,sqlite3.Binary(pdf_bytes),user["id"],stamp()))
                 st.success("Paper submitted. Reference: "+code); go("Dashboard")
     else:
         st.markdown('<div class="kicker">PARTICIPANT WORKSPACE</div>',unsafe_allow_html=True)

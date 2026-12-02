@@ -52,3 +52,10 @@ SQLite is suitable for a mini-project demonstration and local development. Strea
 ## Workflow
 
 Participant submits paper → Admin verifies → Judge evaluates → Admin publishes decision → Participant views result.
+
+
+## Included demo paper
+
+A ready-to-use PDF is stored in `sample_papers/demo_research_paper.pdf`.
+On the participant submission page, choose **Use the included demo paper** to submit it,
+or choose **Upload my own PDF** to select a different research paper.
